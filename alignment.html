@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alineamiento de Secuencias</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ───── Reset & Base ───── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1e2530;
+            --border: #30363d;
+            --accent1: #58a6ff;
+            --accent2: #3fb950;
+            --accent3: #f78166;
+            --accent4: #d2a8ff;
+            --text: #e6edf3;
+            --text-muted: #8b949e;
+            --match-bg: rgba(63, 185, 80, 0.18);
+            --match-border: #3fb950;
+            --mis-bg: rgba(247, 129, 102, 0.18);
+            --mis-border: #f78166;
+            --gap-bg: rgba(88, 166, 255, 0.12);
+            --path-bg: rgba(210, 168, 255, 0.25);
+            --path-border: #d2a8ff;
+            --header-bg: rgba(88, 166, 255, 0.12);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* ───── Header ───── */
+        header {
+            background: linear-gradient(135deg, #0d1117 0%, #1a2332 50%, #0d1117 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent1), var(--accent4));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ───── Layout ───── */
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 40px 48px;
+        }
+
+        /* ───── Card ───── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 40px;
+            margin-bottom: 32px;
+        }
+
+        .card-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ───── Algorithm Selector ───── */
+        .algo-selector {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .algo-btn {
+            flex: 1;
+            min-width: 240px;
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 32px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            color: var(--text);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .algo-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .algo-btn.global::before {
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.08), transparent);
+        }
+
+        .algo-btn.local::before {
+            background: linear-gradient(135deg, rgba(63, 185, 80, 0.08), transparent);
+        }
+
+        .algo-btn.active.global {
+            border-color: var(--accent1);
+        }
+
+        .algo-btn.active.local {
+            border-color: var(--accent2);
+        }
+
+        .algo-btn.active::before {
+            opacity: 1;
+        }
+
+        .algo-btn:hover {
+            border-color: var(--text-muted);
+            transform: translateY(-2px);
+        }
+
+        .algo-icon {
+            font-size: 36px;
+            margin-bottom: 14px;
+        }
+
+        .algo-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .algo-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .algo-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .algo-btn.global .algo-badge {
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent1);
+        }
+
+        .algo-btn.local .algo-badge {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent2);
+        }
+
+        /* ───── Inputs ───── */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 700px) {
+            .inputs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .seq-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-family: 'Fira Mono', monospace;
+            font-size: 1rem;
+            color: var(--text);
+            letter-spacing: 2px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .seq-input:focus {
+            border-color: var(--accent1);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.12);
+        }
+
+        .seq-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.4;
+            letter-spacing: 1px;
+        }
+
+        /* ───── Score Parameters ───── */
+        .params-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .param-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .param-group label {
+            margin-bottom: 0;
+        }
+
+        .param-input {
+            width: 100px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-family: 'Fira Mono', monospace;
+            font-size: 0.95rem;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .param-input:focus {
+            border-color: var(--accent1);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.12);
+        }
+
+        /* ───── Run Button ───── */
+        .run-btn {
+            padding: 13px 36px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, var(--accent1), var(--accent4));
+            color: #0d1117;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: auto;
+            white-space: nowrap;
+        }
+
+        .run-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(88, 166, 255, 0.40);
+        }
+
+        .run-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ───── Result Section ───── */
+        #result-section {
+            display: none;
+        }
+
+        /* ───── Score Header ───── */
+        .score-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .score-chip {
+            flex: 1;
+            min-width: 110px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            text-align: center;
+        }
+
+        .score-chip .val {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Fira Mono', monospace;
+        }
+
+        .score-chip .lbl {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+
+        .chip-score .val {
+            color: var(--accent4);
+        }
+
+        .chip-match .val {
+            color: var(--accent2);
+        }
+
+        .chip-mis .val {
+            color: var(--accent3);
+        }
+
+        .chip-gap .val {
+            color: var(--accent1);
+        }
+
+        /* ───── Alignment Section Header ───── */
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        /* ───── Alignment Display ───── */
+        .alignment-display {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px 32px;
+            font-family: 'Fira Mono', monospace;
+            font-size: 0.92rem;
+            overflow-x: auto;
+            margin-bottom: 32px;
+            line-height: 2.2;
+        }
+
+        .aln-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            white-space: nowrap;
+        }
+
+        .aln-label {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            width: 72px;
+            flex-shrink: 0;
+            letter-spacing: 0.5px;
+        }
+
+        .aln-seq {
+            letter-spacing: 3px;
+        }
+
+        .aln-seq span.match {
+            color: var(--accent2);
+            font-weight: 700;
+        }
+
+        .aln-seq span.mis {
+            color: var(--accent3);
+        }
+
+        .aln-seq span.gap {
+            color: var(--accent1);
+            opacity: 0.6;
+        }
+
+        .aln-mid {
+            color: var(--text-muted);
+            letter-spacing: 3px;
+        }
+
+        .aln-mid span.m {
+            color: var(--accent2);
+            font-weight: 700;
+        }
+
+        .aln-mid span.x {
+            color: var(--accent3);
+        }
+
+        .aln-mid span.g {
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        /* ───── Matrix ───── */
+        .matrix-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+        }
+
+        .matrix-wrap {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 620px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            border-collapse: collapse;
+            font-family: 'Fira Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        th,
+        td {
+            border: 1px solid var(--border);
+            min-width: 80px;
+            height: 76px;
+            text-align: center;
+            vertical-align: middle;
+            position: relative;
+            padding: 4px;
+        }
+
+        thead th {
+            background: var(--surface2);
+            color: var(--accent1);
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding: 14px 8px;
+        }
+
+        tbody tr th {
+            background: var(--surface2);
+            color: var(--accent1);
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            padding: 0 18px;
+        }
+
+        td .cell-score {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        td .cell-arrows {
+            font-size: 0.75rem;
+            color: var(--accent1);
+            position: absolute;
+            bottom: 5px;
+            right: 7px;
+            line-height: 1.1;
+            text-align: right;
+            opacity: 0.8;
+        }
+
+        td .cell-calc {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            line-height: 1.4;
+            text-align: left;
+            white-space: nowrap;
+            opacity: 0.65;
+        }
+
+        td.on-path {
+            background: var(--path-bg);
+            border-color: var(--path-border);
+        }
+
+        td.on-path .cell-score {
+            color: var(--accent4);
+        }
+
+        td.is-match {
+            background: var(--match-bg);
+        }
+
+        td.is-match:not(.on-path) .cell-score {
+            color: var(--accent2);
+        }
+
+        td.corner-cell {
+            background: var(--surface2);
+        }
+
+        /* ───── Legend ───── */
+        .legend {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 5px;
+            border: 1px solid;
+            flex-shrink: 0;
+        }
+
+        /* ───── Toast / Error ───── */
+        .error-msg {
+            background: rgba(247, 129, 102, 0.12);
+            border: 1px solid var(--accent3);
+            border-radius: 10px;
+            padding: 12px 18px;
+            color: var(--accent3);
+            font-size: 0.85rem;
+            display: none;
+            margin-bottom: 16px;
+        }
+
+        /* ───── Responsive ───── */
+        @media (max-width: 900px) {
+            .container {
+                padding: 20px;
+            }
+
+            header {
+                padding: 16px 20px;
+            }
+
+            th,
+            td {
+                min-width: 62px;
+                height: 62px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">🧬</div>
+        <div>
+            <h1>BioAlign — Alineamiento de Secuencias</h1>
+            <p>Needleman-Wunsch (Global) · Smith-Waterman (Local)</p>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- ── Selector de Algoritmo ── -->
+        <div class="card">
+            <div class="card-title">1. Selecciona el Algoritmo</div>
+            <div class="algo-selector">
+                <button class="algo-btn global active" onclick="selectAlgo('global')">
+                    <div class="algo-icon">🌐</div>
+                    <div class="algo-name">Needleman-Wunsch</div>
+                    <div class="algo-sub">Alineamiento Global — Compara las secuencias completas</div>
+                    <span class="algo-badge">GLOBAL</span>
+                </button>
+                <button class="algo-btn local" onclick="selectAlgo('local')">
+                    <div class="algo-icon">🔍</div>
+                    <div class="algo-name">Smith-Waterman</div>
+                    <div class="algo-sub">Alineamiento Local — Encuentra la mejor región similar</div>
+                    <span class="algo-badge">LOCAL</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ── Secuencias e Inputs ── -->
+        <div class="card">
+            <div class="card-title">2. Ingresa las Secuencias y Parámetros</div>
+            <div class="inputs-grid">
+                <div>
+                    <label>SECUENCIA 1</label>
+                    <input id="seq1" class="seq-input" type="text" placeholder="ej. GGTATTGAGGGCTCCTG"
+                        autocomplete="off" spellcheck="false" />
+                </div>
+                <div>
+                    <label>SECUENCIA 2</label>
+                    <input id="seq2" class="seq-input" type="text" placeholder="ej. TGATTGCCTGGAAGTAG"
+                        autocomplete="off" spellcheck="false" />
+                </div>
+            </div>
+            <div class="params-row">
+                <div class="param-group">
+                    <label>COINCIDENCIA</label>
+                    <input id="matchScore" class="param-input" type="number" value="1" />
+                </div>
+                <div class="param-group">
+                    <label>MISMATCH</label>
+                    <input id="mismatch" class="param-input" type="number" value="-1" />
+                </div>
+                <div class="param-group">
+                    <label>GAP</label>
+                    <input id="gapPenalty" class="param-input" type="number" value="-1" />
+                </div>
+                <button class="run-btn" onclick="run()">▶ &nbsp;Ejecutar Alineamiento</button>
+            </div>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+
+        <!-- ── Resultado ── -->
+        <div id="result-section">
+            <div class="card">
+                <div class="card-title">3. Resultado del Alineamiento</div>
+
+                <!-- Score Bar -->
+                <div class="score-bar">
+                    <div class="score-chip chip-score">
+                        <div class="val" id="res-score">—</div>
+                        <div class="lbl">PUNTUACIÓN ÓPTIMA</div>
+                    </div>
+                    <div class="score-chip chip-match">
+                        <div class="val" id="res-match">—</div>
+                        <div class="lbl">COINCIDENCIAS</div>
+                    </div>
+                    <div class="score-chip chip-mis">
+                        <div class="val" id="res-mis">—</div>
+                        <div class="lbl">MISMATCHES</div>
+                    </div>
+                    <div class="score-chip chip-gap">
+                        <div class="val" id="res-gap">—</div>
+                        <div class="lbl">GAPS</div>
+                    </div>
+                    <div class="score-chip" id="chip-identity">
+                        <div class="val" id="res-id">—</div>
+                        <div class="lbl">IDENTIDAD</div>
+                    </div>
+                </div>
+
+                <!-- Alineamiento visual -->
+                <div class="section-label">🔗 Alineamiento Óptimo</div>
+                <div class="alignment-display" id="aln-display"></div>
+
+                <!-- Matriz -->
+                <div class="matrix-title">
+                    📊 Matriz de Puntuación — <span id="matrix-algo-label">Needleman-Wunsch (Global)</span>
+                </div>
+                <div class="matrix-wrap">
+                    <div id="matrix-container"></div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background:var(--path-bg);border-color:var(--path-border);">
+                        </div>
+                        Camino óptimo
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background:var(--match-bg);border-color:var(--match-border);">
+                        </div>
+                        Coincidencia
+                    </div>
+                    <div class="legend-item">↖ Diagonal (match/mis)</div>
+                    <div class="legend-item">↑ Arriba (gap en seq1)</div>
+                    <div class="legend-item">← Izq. (gap en seq2)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ════════════════════════════════════════════════════════
+           STATE
+        ════════════════════════════════════════════════════════ */
+        let currentAlgo = 'global';
+
+        function selectAlgo(algo) {
+            currentAlgo = algo;
+            document.querySelectorAll('.algo-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.algo-btn.${algo}`).classList.add('active');
+        }
+
+        /* ════════════════════════════════════════════════════════
+           NEEDLE-WUNSCH (Global)
+        ════════════════════════════════════════════════════════ */
+        function needlemanWunsch(s1, s2, match, mismatch, gap) {
+            const m = s1.length, n = s2.length;
+            // dp[i][j], trace[i][j]
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            const trace = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(null));
+
+            for (let i = 0; i <= m; i++) { dp[i][0] = i * gap; trace[i][0] = 'U'; }
+            for (let j = 0; j <= n; j++) { dp[0][j] = j * gap; trace[0][j] = 'L'; }
+            trace[0][0] = null;
+
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const diag = dp[i - 1][j - 1] + (s1[i - 1] === s2[j - 1] ? match : mismatch);
+                    const up = dp[i - 1][j] + gap;
+                    const left = dp[i][j - 1] + gap;
+                    const best = Math.max(diag, up, left);
+                    dp[i][j] = best;
+                    if (best === diag) trace[i][j] = 'D';
+                    else if (best === up) trace[i][j] = 'U';
+                    else trace[i][j] = 'L';
+                }
+            }
+
+            // Traceback
+            const path = new Set();
+            let i = m, j = n;
+            while (i > 0 || j > 0) {
+                path.add(`${i},${j}`);
+                const t = trace[i][j];
+                if (t === 'D') { i--; j--; }
+                else if (t === 'U') i--;
+                else j--;
+            }
+            path.add('0,0');
+
+            return { dp, trace, path, score: dp[m][n] };
+        }
+
+        /* ════════════════════════════════════════════════════════
+           SMITH-WATERMAN (Local)
+        ════════════════════════════════════════════════════════ */
+        function smithWaterman(s1, s2, match, mismatch, gap) {
+            const m = s1.length, n = s2.length;
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            const trace = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(null));
+            let maxVal = 0, maxI = 0, maxJ = 0;
+
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const diag = dp[i - 1][j - 1] + (s1[i - 1] === s2[j - 1] ? match : mismatch);
+                    const up = dp[i - 1][j] + gap;
+                    const left = dp[i][j - 1] + gap;
+                    const best = Math.max(0, diag, up, left);
+                    dp[i][j] = best;
+                    if (best === 0) trace[i][j] = null;
+                    else if (best === diag) trace[i][j] = 'D';
+                    else if (best === up) trace[i][j] = 'U';
+                    else trace[i][j] = 'L';
+                    if (best > maxVal) { maxVal = best; maxI = i; maxJ = j; }
+                }
+            }
+
+            const path = new Set();
+            let i = maxI, j = maxJ;
+            while (i > 0 && j > 0 && dp[i][j] > 0) {
+                path.add(`${i},${j}`);
+                const t = trace[i][j];
+                if (!t) break;
+                if (t === 'D') { i--; j--; }
+                else if (t === 'U') i--;
+                else j--;
+            }
+            path.add(`${i},${j}`);
+
+            return { dp, trace, path, score: maxVal, endI: maxI, endJ: maxJ };
+        }
+
+        /* ════════════════════════════════════════════════════════
+           TRACEBACK → ALIGNMENT STRINGS
+        ════════════════════════════════════════════════════════ */
+        function buildAlignment(s1, s2, trace, path, algo, endI, endJ, match, mismatch, gap) {
+            let a1 = '', a2 = '', mid = '';
+            let i, j;
+
+            if (algo === 'global') {
+                i = s1.length; j = s2.length;
+                while (i > 0 || j > 0) {
+                    const t = trace[i][j];
+                    if (t === 'D') {
+                        a1 = s1[i - 1] + a1;
+                        a2 = s2[j - 1] + a2;
+                        mid = (s1[i - 1] === s2[j - 1] ? '|' : 'X') + mid;
+                        i--; j--;
+                    } else if (t === 'U') {
+                        a1 = s1[i - 1] + a1;
+                        a2 = '-' + a2;
+                        mid = ' ' + mid;
+                        i--;
+                    } else {
+                        a1 = '-' + a1;
+                        a2 = s2[j - 1] + a2;
+                        mid = ' ' + mid;
+                        j--;
+                    }
+                }
+            } else {
+                // Local — traceback from endI, endJ until dp=0
+                i = endI; j = endJ;
+                while (i > 0 && j > 0) {
+                    if (!trace[i][j]) break;
+                    const t = trace[i][j];
+                    if (t === 'D') {
+                        a1 = s1[i - 1] + a1;
+                        a2 = s2[j - 1] + a2;
+                        mid = (s1[i - 1] === s2[j - 1] ? '|' : 'X') + mid;
+                        i--; j--;
+                    } else if (t === 'U') {
+                        a1 = s1[i - 1] + a1;
+                        a2 = '-' + a2;
+                        mid = ' ' + mid;
+                        i--;
+                    } else {
+                        a1 = '-' + a1;
+                        a2 = s2[j - 1] + a2;
+                        mid = ' ' + mid;
+                        j--;
+                    }
+                }
+            }
+            return { a1, a2, mid };
+        }
+
+        /* ════════════════════════════════════════════════════════
+           RENDER ALIGNMENT DISPLAY
+        ════════════════════════════════════════════════════════ */
+        function renderAlignment(a1, a2, mid) {
+            const CHUNK = 60;
+            const el = document.getElementById('aln-display');
+            el.innerHTML = '';
+            for (let start = 0; start < a1.length; start += CHUNK) {
+                const chunk1 = a1.slice(start, start + CHUNK);
+                const chunk2 = a2.slice(start, start + CHUNK);
+                const chunkM = mid.slice(start, start + CHUNK);
+
+                const pos1 = start + 1;
+                const pos2 = start + chunk1.replace(/-/g, '').length;
+
+                el.innerHTML += `
+      <div class="aln-row">
+        <span class="aln-label">Seq1 ${pos1}</span>
+        <span class="aln-seq" id="alnA1_${start}"></span>
+        <span style="color:var(--text-muted);font-size:0.72rem;margin-left:4px">${pos2}</span>
+      </div>
+      <div class="aln-row">
+        <span class="aln-label"></span>
+        <span class="aln-mid" id="alnMid_${start}"></span>
+      </div>
+      <div class="aln-row" style="margin-bottom:12px">
+        <span class="aln-label">Seq2 ${pos1}</span>
+        <span class="aln-seq" id="alnA2_${start}"></span>
+      </div>`;
+
+                // colour individual chars
+                const colorSeq = (id, seq, isSeq1) => {
+                    const container = document.getElementById(id);
+                    seq.split('').forEach((ch, k) => {
+                        const span = document.createElement('span');
+                        span.textContent = ch;
+                        if (ch === '-') span.className = 'gap';
+                        else if (mid[start + k] === '|') span.className = 'match';
+                        else span.className = 'mis';
+                        container.appendChild(span);
+                    });
+                };
+                colorSeq(`alnA1_${start}`, chunk1, true);
+                colorSeq(`alnA2_${start}`, chunk2, false);
+
+                const midContainer = document.getElementById(`alnMid_${start}`);
+                chunkM.split('').forEach(ch => {
+                    const span = document.createElement('span');
+                    span.textContent = ch;
+                    if (ch === '|') span.className = 'm';
+                    else if (ch === 'X') span.className = 'x';
+                    else span.className = 'g';
+                    midContainer.appendChild(span);
+                });
+            }
+        }
+
+        /* ════════════════════════════════════════════════════════
+           RENDER MATRIX
+        ════════════════════════════════════════════════════════ */
+        function renderMatrix(s1, s2, dp, trace, path, match, mismatch, gap) {
+            const container = document.getElementById('matrix-container');
+            const ARROW = { D: '↖', U: '↑', L: '←' };
+
+            let html = '<table><thead><tr><th>-</th><th>-</th>';
+            for (const ch of s2) html += `<th>${ch}</th>`;
+            html += '</tr></thead><tbody>';
+
+            for (let i = 0; i <= s1.length; i++) {
+                html += '<tr>';
+                html += `<th>${i === 0 ? '-' : s1[i - 1]}</th>`;
+                for (let j = 0; j <= s2.length; j++) {
+                    const inPath = path.has(`${i},${j}`);
+                    const isMatch = i > 0 && j > 0 && s1[i - 1] === s2[j - 1];
+                    let classes = [];
+                    if (inPath) classes.push('on-path');
+                    if (isMatch && !inPath) classes.push('is-match');
+
+                    const t = trace[i][j];
+                    const arrowSymbol = t ? ARROW[t] : '';
+
+                    // mini calculation hints
+                    let calcHint = '';
+                    if (i > 0 && j > 0) {
+                        const diagS = dp[i - 1][j - 1] + (s1[i - 1] === s2[j - 1] ? match : mismatch);
+                        const upS = dp[i - 1][j] + gap;
+                        const leftS = dp[i][j - 1] + gap;
+                        calcHint = `↖${diagS}<br>↑${upS}<br>←${leftS}`;
+                    } else if (i === 0 && j > 0) {
+                        calcHint = `←${dp[i][j - 1]}+${gap}`;
+                    } else if (j === 0 && i > 0) {
+                        calcHint = `↑${dp[i - 1][j]}+${gap}`;
+                    }
+
+                    html += `<td class="${classes.join(' ')}">
+        <div class="cell-calc">${calcHint}</div>
+        <div class="cell-score">${dp[i][j]}</div>
+        <div class="cell-arrows">${arrowSymbol}</div>
+      </td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        /* ════════════════════════════════════════════════════════
+           MAIN RUN FUNCTION
+        ════════════════════════════════════════════════════════ */
+        function run() {
+            const s1Raw = document.getElementById('seq1').value.trim().toUpperCase();
+            const s2Raw = document.getElementById('seq2').value.trim().toUpperCase();
+            const matchScore = parseFloat(document.getElementById('matchScore').value) || 1;
+            const mismatchVal = parseFloat(document.getElementById('mismatch').value) || -1;
+            const gapVal = parseFloat(document.getElementById('gapPenalty').value) || -1;
+
+            const errEl = document.getElementById('errorMsg');
+            errEl.style.display = 'none';
+
+            if (!s1Raw || !s2Raw) {
+                errEl.textContent = '⚠ Por favor ingresa ambas secuencias.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (s1Raw.length > 30 || s2Raw.length > 30) {
+                errEl.textContent = '⚠ Por legibilidad, cada secuencia debe tener máximo 30 caracteres.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            let result;
+            if (currentAlgo === 'global') {
+                result = needlemanWunsch(s1Raw, s2Raw, matchScore, mismatchVal, gapVal);
+            } else {
+                result = smithWaterman(s1Raw, s2Raw, matchScore, mismatchVal, gapVal);
+            }
+
+            const { a1, a2, mid } = buildAlignment(
+                s1Raw, s2Raw, result.trace, result.path,
+                currentAlgo, result.endI, result.endJ,
+                matchScore, mismatchVal, gapVal
+            );
+
+            // Stats
+            let matches = 0, mis = 0, gaps = 0;
+            for (let k = 0; k < mid.length; k++) {
+                if (mid[k] === '|') matches++;
+                else if (mid[k] === 'X') mis++;
+                else gaps++;
+            }
+            const identity = mid.length > 0 ? ((matches / mid.length) * 100).toFixed(1) + '%' : '—';
+
+            document.getElementById('res-score').textContent = result.score;
+            document.getElementById('res-match').textContent = matches;
+            document.getElementById('res-mis').textContent = mis;
+            document.getElementById('res-gap').textContent = gaps;
+            document.getElementById('res-id').textContent = identity;
+            document.getElementById('matrix-algo-label').textContent =
+                currentAlgo === 'global' ? 'Needleman-Wunsch (Global)' : 'Smith-Waterman (Local)';
+
+            renderAlignment(a1, a2, mid);
+            renderMatrix(s1Raw, s2Raw, result.dp, result.trace, result.path, matchScore, mismatchVal, gapVal);
+
+            document.getElementById('result-section').style.display = 'block';
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        /* Enter key on inputs */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') run();
+        });
+    </script>
+</body>
+
+</html>
